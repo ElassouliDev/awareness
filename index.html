@@ -67,6 +67,7 @@ body{
   background:var(--green); border-radius:12px; padding:10px 26px;
   box-shadow:0 8px 20px rgba(31,157,107,.35); transition:transform .15s, filter .15s;
 }
+.to-gift.first{display:inline-block; margin-top:16px; font-size:15px; padding:10px 22px}
 .to-gift:hover{transform:translateY(-2px); filter:brightness(1.08)}
 @media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
 .gift{scroll-margin-top:16px}
@@ -172,6 +173,7 @@ body{
     <h1>مفاجأة ختام الدورة</h1>
     <p>جهّزتلكم هدية صغيرة… اضغط لتفتحها</p>
     <button class="open-btn" id="openBtn">افتح الهدية</button>
+    <div><a class="to-gift first" id="giftBtn" href="#gift">🎁 اذهب إلى الهدية مباشرة</a></div>
   </section>
 
   <!-- Stage 2 -->
@@ -260,19 +262,33 @@ body{
     <div class="foot">
       شاركها مع من تحب، خصوصاً الكبار بالسن 💙<br>
       <span class="sig">دورة إعداد المدربين — الدفعة 19</span><br>
-      إعداد وتقديم: أ. يحيى عبدالحافظ العسولي
+      إعداد وتقديم: م. يحيى عبدالحافظ العسولي
     </div>
   </section>
 
 </div>
 
 <script>
-  document.getElementById('openBtn').addEventListener('click', function(){
+  function reveal(){
     document.getElementById('stage1').style.display = 'none';
-    var r = document.getElementById('stage2');
-    r.classList.add('show');
+    document.getElementById('stage2').classList.add('show');
+  }
+  document.getElementById('openBtn').addEventListener('click', function(){
+    reveal();
     window.scrollTo({top:0, behavior:'smooth'});
   });
+  // "Go to the gift" on the first page: open the page and jump to the gift section.
+  function goToGift(){
+    reveal();
+    setTimeout(function(){ document.getElementById('gift').scrollIntoView({behavior:'smooth'}); }, 50);
+  }
+  document.getElementById('giftBtn').addEventListener('click', function(e){
+    e.preventDefault();
+    history.replaceState(null, '', '#gift');
+    goToGift();
+  });
+  // A shared link ending in #gift opens straight on the gift.
+  if (location.hash === '#gift') goToGift();
   // Download buttons: point to the newest Chat Manager release automatically.
   // Without JS, or if GitHub's API is unavailable/rate-limited, each button
   // still opens the "latest release" page, so nobody gets an old version.
