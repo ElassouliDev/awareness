@@ -56,6 +56,21 @@ body{
 .banner .lead{font-size:18px; color:var(--text); font-weight:700}
 .banner .sub{font-size:15px; color:var(--muted); margin-top:10px; line-height:1.7}
 
+.gift-hint{
+  margin-top:18px; padding:14px 16px; border-radius:14px;
+  background:rgba(31,157,107,.14); border:1px dashed rgba(31,157,107,.6);
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+}
+.gift-hint span{font-size:15px; font-weight:700; line-height:1.6}
+.to-gift{
+  font-family:inherit; font-size:16px; font-weight:800; color:#fff; text-decoration:none;
+  background:var(--green); border-radius:12px; padding:10px 26px;
+  box-shadow:0 8px 20px rgba(31,157,107,.35); transition:transform .15s, filter .15s;
+}
+.to-gift:hover{transform:translateY(-2px); filter:brightness(1.08)}
+@media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
+.gift{scroll-margin-top:16px}
+
 .section-title{font-size:20px; font-weight:800; margin:26px 4px 14px; display:flex; align-items:center; gap:10px}
 .section-title .dot{width:10px; height:10px; border-radius:50%; background:var(--coral)}
 
@@ -166,6 +181,10 @@ body{
       <h1>مبارك! لقد وقعت في الفخ</h1>
       <div class="lead">لو كانت هذه رسالة احتيال حقيقية، لكنت الآن فتحتها.</div>
       <div class="sub">لكن اطمئن 😊 هذه مجرد مفاجأة تدريبية من دورتنا.<br>ضغطة واحدة على رابط لا تعرفه… هكذا يبدأ الاحتيال.</div>
+      <div class="gift-hint">
+        <span>🎁 لا تقلق، الهدية حقيقية! برنامج مجاني ينتظرك في آخر الصفحة.</span>
+        <a class="to-gift" href="#gift">اذهب إلى الهدية ↓</a>
+      </div>
     </div>
 
     <div class="section-title"><span class="dot"></span>العلامات الخمس التي تكشف أي رسالة احتيال</div>
