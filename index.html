@@ -287,8 +287,15 @@ body{
     history.replaceState(null, '', '#gift');
     goToGift();
   });
-  // A shared link ending in #gift opens straight on the gift.
-  if (location.hash === '#gift') goToGift();
+  // A shared link ending in #gift opens straight on the gift. Wait until the
+  // page and its font have loaded so the layout no longer shifts, then jump.
+  if (location.hash === '#gift') {
+    reveal();
+    window.addEventListener('load', function(){
+      var go = function(){ document.getElementById('gift').scrollIntoView({behavior:'instant'}); };
+      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
+    });
+  }
   // Download buttons: point to the newest Chat Manager release automatically.
   // Without JS, or if GitHub's API is unavailable/rate-limited, each button
   // still opens the "latest release" page, so nobody gets an old version.
