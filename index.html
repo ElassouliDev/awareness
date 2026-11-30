@@ -131,6 +131,8 @@ body{
 .dl .win{background:var(--blue); box-shadow:0 10px 22px rgba(45,108,223,.35)}
 .dl .mac{background:var(--green); box-shadow:0 10px 22px rgba(31,157,107,.35)}
 .dl .mac.alt{background:var(--surface2); border:1px solid var(--line); box-shadow:none}
+.gift .ver{margin-top:10px; font-size:13px; color:var(--muted)}
+.gift .ver bdi{color:var(--text); font-weight:700}
 .gift .more{display:inline-block; margin-top:14px; font-size:14px; color:var(--muted)}
 .gift .more a{color:var(--gold); font-weight:700; text-decoration:none}
 .gift .note{
@@ -214,16 +216,17 @@ body{
       </ul>
 
       <div class="dl">
-        <a class="win" href="https://github.com/ElassouliDev/chat-manager/releases/download/v1.9.3/Chat-Manager-Setup-1.9.3.exe">
-          <b>🪟 تحميل للويندوز</b><small>ملف <bdi dir="ltr">.exe</bdi> · ‏230 ميجا</small>
+        <a class="win" data-asset="win" href="https://github.com/ElassouliDev/chat-manager/releases/latest">
+          <b>🪟 تحميل للويندوز</b><small>ملف <bdi dir="ltr">.exe</bdi><span class="sz"></span></small>
         </a>
-        <a class="mac" href="https://github.com/ElassouliDev/chat-manager/releases/download/v1.9.3/Chat-Manager-1.9.3-arm64.dmg">
-          <b>🍎 تحميل للماك</b><small>معالج Apple (M1 وأحدث) · ‏121 ميجا</small>
+        <a class="mac" data-asset="arm" href="https://github.com/ElassouliDev/chat-manager/releases/latest">
+          <b>🍎 تحميل للماك</b><small>معالج Apple (M1 وأحدث)<span class="sz"></span></small>
         </a>
-        <a class="mac alt" href="https://github.com/ElassouliDev/chat-manager/releases/download/v1.9.3/Chat-Manager-1.9.3-x64.dmg">
-          <b>🍎 ماك بمعالج Intel</b><small>للأجهزة الأقدم · ‏125 ميجا</small>
+        <a class="mac alt" data-asset="intel" href="https://github.com/ElassouliDev/chat-manager/releases/latest">
+          <b>🍎 ماك بمعالج Intel</b><small>للأجهزة الأقدم<span class="sz"></span></small>
         </a>
       </div>
+      <div class="ver" id="ver">الأزرار تحمّل دائماً أحدث إصدار من GitHub</div>
       <div class="more">كل الإصدارات والكود المصدري: <a href="https://github.com/ElassouliDev/chat-manager">صفحة المشروع على GitHub</a></div>
 
       <div class="note">
@@ -251,6 +254,30 @@ body{
     r.classList.add('show');
     window.scrollTo({top:0, behavior:'smooth'});
   });
+  // Download buttons: point to the newest Chat Manager release automatically.
+  // Without JS, or if GitHub's API is unavailable/rate-limited, each button
+  // still opens the "latest release" page, so nobody gets an old version.
+  (function(){
+    var match = {
+      win:   function(n){ return /setup.*\.exe$/i.test(n); },
+      arm:   function(n){ return /arm64\.dmg$/i.test(n); },
+      intel: function(n){ return /\.dmg$/i.test(n) && !/arm64/i.test(n); }
+    };
+    fetch('https://api.github.com/repos/ElassouliDev/chat-manager/releases/latest', {headers:{Accept:'application/vnd.github+json'}})
+      .then(function(r){ if(!r.ok) throw r.status; return r.json(); })
+      .then(function(rel){
+        var assets = rel.assets || [];
+        document.querySelectorAll('.dl a[data-asset]').forEach(function(a){
+          var f = assets.filter(function(x){ return match[a.dataset.asset](x.name); })[0];
+          if(!f) return;
+          a.href = f.browser_download_url;
+          a.querySelector('.sz').textContent = ' · \u200F' + Math.round(f.size/1048576) + ' ميجا';
+        });
+        var v = (rel.tag_name || '').replace(/^v/i,'');
+        if(v) document.getElementById('ver').innerHTML = 'أحدث إصدار: <bdi dir="ltr">' + v.replace(/[^0-9A-Za-z.\-]/g,'') + '</bdi>';
+      })
+      .catch(function(){});
+  })();
 </script>
 </body>
 </html>
