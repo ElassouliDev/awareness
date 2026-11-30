@@ -158,6 +158,24 @@ body{
 .gift .note b{color:var(--gold)}
 
 .foot{text-align:center; margin-top:28px; color:var(--muted); font-size:14px; line-height:1.9}
+.qcard{background:var(--surface2);border-radius:14px;padding:16px 16px 14px;border:1.5px solid var(--line);transition:border-color .2s}
+.qcard.answered-ok{border-color:var(--green)}
+.qcard.answered-bad{border-color:var(--coral)}
+.qcard .qtext{font-size:16px;font-weight:600;line-height:1.6;margin-bottom:12px}
+.qcard .qnum{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--line);font-size:13px;font-weight:800;text-align:center;line-height:26px;margin-left:8px;flex:0 0 auto}
+.qbtns{display:flex;gap:8px}
+.qbtn{
+  flex:1;font-family:inherit;font-size:15px;font-weight:700;color:var(--text);
+  border:1.5px solid var(--line);border-radius:10px;padding:10px 8px;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s;background:var(--surface);
+}
+.qbtn:hover:not(:disabled){filter:brightness(1.1)}
+.qbtn.safe{background:var(--surface);border-color:var(--green)}
+.qbtn.fraud{background:var(--surface);border-color:var(--coral)}
+.qbtn.picked-right{background:rgba(31,157,107,.25);border-color:var(--green);color:var(--green)}
+.qbtn.picked-wrong{background:rgba(229,96,77,.2);border-color:var(--coral);color:var(--coral)}
+.qbtn.reveal-correct{background:rgba(31,157,107,.18);border-color:var(--green);color:var(--green)}
+.qfb{display:none;margin-top:10px;font-size:14px;line-height:1.6;padding:10px 12px;border-radius:10px;font-weight:600}
 .foot .sig{color:var(--text); font-weight:700}
 
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
@@ -175,6 +193,16 @@ body{
     <button class="open-btn" id="openBtn">افتح الهدية</button>
     <div><a class="to-gift first" id="giftBtn" href="#gift">🎁 اذهب إلى الهدية مباشرة</a></div>
   </section>
+
+  <!-- Stage 1 Quiz -->
+  <div class="wrap" id="s1quiz" style="margin-top:24px">
+    <div style="background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px 20px;box-shadow:0 18px 50px rgba(0,0,0,.35)">
+      <div style="font-size:18px;font-weight:800;margin-bottom:6px">🧠 اختبر نفسك أولاً</div>
+      <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:18px">لكل موقف اختر: احتيال أم آمنة؟ <span id="s1-score" style="color:var(--gold);font-weight:700"></span></p>
+      <div id="s1-wrap" style="display:flex;flex-direction:column;gap:12px"></div>
+      <div id="s1-result" style="display:none;padding:14px 16px;border-radius:12px;font-size:15px;font-weight:700;line-height:1.6;text-align:center;margin-top:16px"></div>
+    </div>
+  </div>
 
   <!-- Stage 2 -->
   <section class="reveal" id="stage2">
@@ -259,6 +287,12 @@ body{
       </div>
     </section>
 
+    <!-- Quiz -->
+    <div class="section-title" style="margin-top:32px"><span class="dot" style="background:var(--violet)"></span>اختبر نفسك: احتيال ولا آمنة؟</div>
+    <p style="color:var(--muted);font-size:15px;line-height:1.7;margin:-4px 4px 18px">اقرأ كل موقف واضغط على حكمك. <span id="score-line" style="color:var(--gold);font-weight:700"></span></p>
+    <div id="quiz-wrap" style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px"></div>
+    <div id="quiz-result" style="display:none;padding:16px 18px;border-radius:14px;font-size:16px;font-weight:700;line-height:1.7;text-align:center;margin-bottom:24px"></div>
+
     <div class="foot">
       شاركها مع من تحب، خصوصاً الكبار بالسن 💙<br>
       <span class="sig">دورة إعداد المدربين — الدفعة 19</span><br>
@@ -271,6 +305,7 @@ body{
 <script>
   function reveal(){
     document.getElementById('stage1').style.display = 'none';
+    var q = document.getElementById('s1quiz'); if (q) q.style.display = 'none';
     document.getElementById('stage2').classList.add('show');
   }
   document.getElementById('openBtn').addEventListener('click', function(){
@@ -296,6 +331,143 @@ body{
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
     });
   }
+  // Stage-1 quiz (shown on landing page)
+  (function(){
+    var cases = [
+      { n:1, text:'إيميل: ربحت آيفون! ادفع 5 دولار رسوم شحن', fraud:true,
+        reason:'جائزة وهمية + دفع مشبوه. لا فوز بدون مسابقة.' },
+      { n:2, text:'حسابك على فيسبوك مهدد، سجّل عبر faceb00k.com/help', fraud:true,
+        reason:'رابط مزيّف: "faceb00k" بصفرين بدل الحرف O.' },
+      { n:3, text:'رمز تحقق وصلك بعد ما إنت طلبت تسجيل الدخول، وما حدا طلبه منك', fraud:false,
+        reason:'آمنة. إنت اللي طلبته ولم تشاركه مع أحد.' },
+      { n:4, text:'إعلان استثمار: أرباح مضمونة 30% كل أسبوع', fraud:true,
+        reason:'عرض أحلى من الحقيقة. لا توجد أرباح مضمونة بهذا المستوى.' },
+      { n:5, text:'إيميل من facebook.com يذكّرك بالحماية، بدون روابط ولا طلبات', fraud:false,
+        reason:'آمنة. النطاق رسمي ولا يوجد طلب بيانات.' }
+    ];
+    var answered = 0, correct = 0;
+    var wrap = document.getElementById('s1-wrap');
+    if (!wrap) return;
+
+    cases.forEach(function(c){
+      var card = document.createElement('div');
+      card.className = 'qcard';
+      card.innerHTML =
+        '<div class="qtext"><span class="qnum">'+c.n+'</span>'+c.text+'</div>'+
+        '<div class="qbtns">'+
+          '<button class="qbtn safe" onclick="s1Pick(this,'+c.fraud+',false,'+c.n+')">✅ آمنة</button>'+
+          '<button class="qbtn fraud" onclick="s1Pick(this,'+c.fraud+',true,'+c.n+')">⛔ احتيال</button>'+
+        '</div>'+
+        '<div class="qfb" id="s1fb'+c.n+'"></div>';
+      wrap.appendChild(card);
+    });
+
+    window.s1Pick = function(btn, isFraud, pickedFraud, n){
+      var c = cases[n-1];
+      var card = btn.closest('.qcard');
+      var btns = card.querySelectorAll('.qbtn');
+      btns.forEach(function(b){ b.disabled = true; });
+      var right = (isFraud === pickedFraud);
+      btn.classList.add(right ? 'picked-right' : 'picked-wrong');
+      if(!right) btns.forEach(function(b){
+        if((isFraud && b.classList.contains('fraud'))||(!isFraud && b.classList.contains('safe')))
+          b.classList.add('reveal-correct');
+      });
+      card.classList.add(right ? 'answered-ok' : 'answered-bad');
+      var fb = document.getElementById('s1fb'+n);
+      fb.style.display = 'block';
+      if(right){ fb.style.background='rgba(31,157,107,.14)'; fb.style.color='#2EC27E'; fb.innerHTML='✅ صح! '+c.reason; }
+      else { fb.style.background='rgba(229,96,77,.13)'; fb.style.color='var(--coral)'; fb.innerHTML='❌ '+(isFraud?'احتيال':'آمنة')+'. '+c.reason; }
+      answered++; if(right) correct++;
+      var sl = document.getElementById('s1-score');
+      sl.textContent = answered+' من 5 · '+correct+' صح';
+      if(answered === 5){
+        var res = document.getElementById('s1-result');
+        res.style.display = 'block';
+        if(correct >= 4){
+          res.style.background='rgba(31,157,107,.18)'; res.style.color='#2EC27E';
+          res.innerHTML='🎉 '+correct+' من 5 — ممتاز! افتح الهدية لتعرف السر 👆';
+        } else {
+          res.style.background='rgba(229,96,77,.13)'; res.style.color='var(--coral)';
+          res.innerHTML='📚 '+correct+' من 5 — افتح الهدية لتتعلم العلامات الخمس 👆';
+        }
+        res.scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    };
+  })();
+
+  // 5-scenario quiz
+  (function(){
+    var cases = [
+      { n:1, text:'إيميل: ربحت آيفون! ادفع 5 دولار رسوم شحن', fraud:true,
+        reason:'جائزة وهمية + دفع بطرق غريبة. لا يوجد فوز بدون مسابقة.' },
+      { n:2, text:'حسابك على فيسبوك مهدد، سجّل عبر faceb00k.com/help', fraud:true,
+        reason:'رابط مزيّف: "faceb00k" بصفرين بدل الحرف O. استعجال + رابط غريب + طلب بيانات.' },
+      { n:3, text:'رمز تحقق وصلك بعد ما إنت طلبت تسجيل الدخول، وما حدا طلبه منك', fraud:false,
+        reason:'آمنة. إنت اللي طلبت الرمز ولم تشاركه مع أحد. هذا الاستخدام الصحيح.' },
+      { n:4, text:'إعلان استثمار: أرباح مضمونة 30% كل أسبوع', fraud:true,
+        reason:'عرض أحلى من الحقيقة. لا توجد أرباح مضمونة بهذا المستوى.' },
+      { n:5, text:'إيميل من facebook.com يذكّرك بالحماية، بدون روابط ولا طلبات', fraud:false,
+        reason:'آمنة. المرسل هو النطاق الرسمي، ولا يوجد رابط مشبوه ولا طلب بيانات.' }
+    ];
+    var answered = 0, correct = 0;
+    var wrap = document.getElementById('quiz-wrap');
+
+    cases.forEach(function(c){
+      var card = document.createElement('div');
+      card.className = 'qcard';
+      card.innerHTML =
+        '<div class="qtext"><span class="qnum">'+c.n+'</span>'+c.text+'</div>'+
+        '<div class="qbtns">'+
+          '<button class="qbtn safe" onclick="pickAnswer(this,'+c.fraud+',false,'+c.n+')">✅ آمنة</button>'+
+          '<button class="qbtn fraud" onclick="pickAnswer(this,'+c.fraud+',true,'+c.n+')">⛔ احتيال</button>'+
+        '</div>'+
+        '<div class="qfb" id="fb'+c.n+'"></div>';
+      wrap.appendChild(card);
+    });
+
+    window.pickAnswer = function(btn, isFraud, pickedFraud, n){
+      var c = cases[n-1];
+      var card = btn.closest('.qcard');
+      var btns = card.querySelectorAll('.qbtn');
+      btns.forEach(function(b){ b.disabled = true; });
+      var right = (isFraud === pickedFraud);
+      btn.classList.add(right ? 'picked-right' : 'picked-wrong');
+      // reveal the correct button if wrong
+      if(!right){
+        btns.forEach(function(b){
+          if((isFraud && b.classList.contains('fraud')) || (!isFraud && b.classList.contains('safe')))
+            b.classList.add('reveal-correct');
+        });
+      }
+      card.classList.add(right ? 'answered-ok' : 'answered-bad');
+      var fb = document.getElementById('fb'+n);
+      fb.style.display = 'block';
+      if(right){
+        fb.style.background = 'rgba(31,157,107,.14)'; fb.style.color = '#2EC27E';
+        fb.innerHTML = '✅ صح! '+c.reason;
+      } else {
+        fb.style.background = 'rgba(229,96,77,.13)'; fb.style.color = 'var(--coral)';
+        fb.innerHTML = '❌ '+(isFraud ? 'احتيال' : 'آمنة')+'. '+c.reason;
+      }
+      answered++; if(right) correct++;
+      var sl = document.getElementById('score-line');
+      sl.textContent = answered+' من 5 · '+correct+' صح';
+      if(answered === 5){
+        var res = document.getElementById('quiz-result');
+        res.style.display = 'block';
+        if(correct >= 4){
+          res.style.background = 'rgba(31,157,107,.18)'; res.style.color = '#2EC27E';
+          res.innerHTML = '🎉 '+correct+' من 5 — الهدف تحقق! تقدر تكشف رسائل الاحتيال.';
+        } else {
+          res.style.background = 'rgba(229,96,77,.13)'; res.style.color = 'var(--coral)';
+          res.innerHTML = '📚 '+correct+' من 5 — راجع العلامات الخمس وحاول مرة ثانية.';
+        }
+        res.scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    };
+  })();
+
   // Download buttons: point to the newest Chat Manager release automatically.
   // Without JS, or if GitHub's API is unavailable/rate-limited, each button
   // still opens the "latest release" page, so nobody gets an old version.
