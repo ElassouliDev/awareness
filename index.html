@@ -97,6 +97,48 @@ body{
 .step b{display:block; font-size:17px; font-weight:800; margin:8px 0 4px}
 .step span{font-size:13px; color:var(--muted); line-height:1.5}
 
+/* ---------- The real gift: Chat Manager ---------- */
+.gift{
+  margin-top:30px; border-radius:20px; padding:28px 22px; text-align:center;
+  background:linear-gradient(180deg,rgba(31,157,107,.18),rgba(20,33,61,1) 70%);
+  border:1px solid rgba(31,157,107,.45);
+}
+.gift .g-em{font-size:52px; line-height:1}
+.gift .kicker{font-size:14px; font-weight:700; color:var(--green); margin-top:12px; letter-spacing:.2px}
+.gift h2{font-size:clamp(22px,5.2vw,30px); font-weight:800; margin:6px 0 8px}
+.gift .g-lead{font-size:16px; color:var(--text); line-height:1.7}
+.chips{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:16px 0 4px}
+.chips span{
+  font-size:12px; font-weight:700; color:var(--text); background:var(--surface2);
+  border:1px solid var(--line); border-radius:20px; padding:4px 11px; direction:ltr;
+}
+.feats{list-style:none; text-align:right; margin:18px auto 0; max-width:520px}
+.feats li{
+  display:flex; gap:10px; align-items:flex-start; font-size:15px; line-height:1.6;
+  background:var(--surface2); border-radius:12px; padding:10px 14px; margin-bottom:8px;
+}
+.feats li .f-em{flex:0 0 auto}
+.dl{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:20px}
+.dl a{
+  flex:1 1 180px; max-width:240px; text-decoration:none; color:#fff;
+  font-family:inherit; border-radius:14px; padding:13px 16px;
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  transition:transform .15s, filter .15s;
+}
+.dl a:hover{transform:translateY(-2px); filter:brightness(1.08)}
+.dl a b{font-size:17px; font-weight:800}
+.dl a small{font-size:12px; opacity:.85}
+.dl .win{background:var(--blue); box-shadow:0 10px 22px rgba(45,108,223,.35)}
+.dl .mac{background:var(--green); box-shadow:0 10px 22px rgba(31,157,107,.35)}
+.dl .mac.alt{background:var(--surface2); border:1px solid var(--line); box-shadow:none}
+.gift .more{display:inline-block; margin-top:14px; font-size:14px; color:var(--muted)}
+.gift .more a{color:var(--gold); font-weight:700; text-decoration:none}
+.gift .note{
+  margin-top:16px; font-size:13px; color:var(--muted); line-height:1.8; text-align:right;
+  background:rgba(227,167,47,.08); border:1px solid rgba(227,167,47,.25); border-radius:12px; padding:12px 14px;
+}
+.gift .note b{color:var(--gold)}
+
 .foot{text-align:center; margin-top:28px; color:var(--muted); font-size:14px; line-height:1.9}
 .foot .sig{color:var(--text); font-weight:700}
 
@@ -152,6 +194,46 @@ body{
       <div class="step"><div class="st-em">🔍</div><b>تحقّق</b><span>طبّق العلامات الخمس</span></div>
       <div class="step"><div class="st-em">📞</div><b>تواصل بنفسك</b><span>من الرقم الرسمي لا من الرسالة</span></div>
     </div>
+
+    <!-- The real gift -->
+    <section class="gift" id="gift">
+      <div class="g-em">🎁</div>
+      <div class="kicker">وعدناك بهدية… وهذه هي الهدية الحقيقية</div>
+      <h2>Chat Manager</h2>
+      <div class="g-lead">كل حساباتك في الواتساب وتيليجرام وغيرها في برنامج واحد على الكمبيوتر، للماك والويندوز.</div>
+
+      <div class="chips">
+        <span>WhatsApp</span><span>Telegram</span><span>Teams</span><span>Slack</span><span>Messenger</span><span>Instagram</span><span>LinkedIn</span><span>X</span><span>Discord</span><span>Gmail</span><span>Outlook</span>
+      </div>
+
+      <ul class="feats">
+        <li><span class="f-em">📱</span><span>أكثر من رقم واتساب مفتوح في الوقت نفسه، بدون التنقّل بين المتصفحات.</span></li>
+        <li><span class="f-em">🔐</span><span>كل حساب يعمل في جلسة منفصلة، فلا تختلط تسجيلات الدخول.</span></li>
+        <li><span class="f-em">🔔</span><span>عدد الرسائل غير المقروءة لكل حساب، وإشعارات ومكالمات حتى والبرنامج مصغّر.</span></li>
+        <li><span class="f-em">💚</span><span>مجاني ومفتوح المصدر.</span></li>
+      </ul>
+
+      <div class="dl">
+        <a class="win" href="https://github.com/ElassouliDev/chat-manager/releases/download/v1.9.3/Chat-Manager-Setup-1.9.3.exe">
+          <b>🪟 تحميل للويندوز</b><small>ملف ‎.exe · ‏230 ميجا</small>
+        </a>
+        <a class="mac" href="https://github.com/ElassouliDev/chat-manager/releases/download/v1.9.3/Chat-Manager-1.9.3-arm64.dmg">
+          <b>🍎 تحميل للماك</b><small>معالج Apple (M1 وأحدث) · ‏121 ميجا</small>
+        </a>
+        <a class="mac alt" href="https://github.com/ElassouliDev/chat-manager/releases/download/v1.9.3/Chat-Manager-1.9.3-x64.dmg">
+          <b>🍎 ماك بمعالج Intel</b><small>للأجهزة الأقدم · ‏125 ميجا</small>
+        </a>
+      </div>
+      <div class="more">كل الإصدارات والكود المصدري: <a href="https://github.com/ElassouliDev/chat-manager">صفحة المشروع على GitHub</a></div>
+
+      <div class="note">
+        <b>🔍 طبّق ما تعلّمته:</b> روابط التحميل هنا تذهب مباشرة إلى صفحة المشروع الرسمية على GitHub، وتقدر تتأكد من المصدر بنفسك قبل التحميل.<br>
+        البرنامج من مطوّر مستقل وغير موقّع رقمياً، لذلك عند أول تشغيل:
+        على <b>الماك</b> اضغط على البرنامج بالزر الأيمن ← «فتح»،
+        وعلى <b>الويندوز</b> اختر «مزيد من المعلومات» ← «تشغيل على أي حال».<br>
+        <span style="opacity:.8">البرنامج مستقل وغير تابع لأيٍّ من الخدمات المذكورة.</span>
+      </div>
+    </section>
 
     <div class="foot">
       شاركها مع من تحب، خصوصاً الكبار بالسن 💙<br>
